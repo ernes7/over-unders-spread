@@ -8,10 +8,20 @@ class TeamStats:
     """Team statistics scraped from Basketball Reference."""
 
     name: str
+    # Core ratings
     ortg: float  # Offensive rating (points per 100 possessions)
     drtg: float  # Defensive rating (points allowed per 100 possessions)
     pace: float  # Possessions per game
     net_rating: float  # ORtg - DRtg
+    # Advanced stats for SRS-based prediction
+    srs: float  # Simple Rating System (accounts for SOS)
+    efg_pct: float  # Effective FG% (0.540 format)
+    tov_pct: float  # Turnover % (13.5 format)
+    ts_pct: float  # True Shooting %
+    ftr: float  # Free Throw Rate (FTA/FGA)
+    opp_efg_pct: float  # Opponent eFG%
+    pts_per_g: float  # Points per game
+    opp_pts_per_g: float  # Opponent points per game
 
     @classmethod
     def from_dict(cls, data: dict) -> "TeamStats":
@@ -22,6 +32,14 @@ class TeamStats:
             drtg=float(data["drtg"]),
             pace=float(data["pace"]),
             net_rating=float(data["net_rating"]),
+            srs=float(data.get("srs", 0)),
+            efg_pct=float(data.get("efg_pct", 0)),
+            tov_pct=float(data.get("tov_pct", 0)),
+            ts_pct=float(data.get("ts_pct", 0)),
+            ftr=float(data.get("ftr", 0)),
+            opp_efg_pct=float(data.get("opp_efg_pct", 0)),
+            pts_per_g=float(data.get("pts_per_g", 0)),
+            opp_pts_per_g=float(data.get("opp_pts_per_g", 0)),
         )
 
     def to_dict(self) -> dict:
@@ -32,6 +50,14 @@ class TeamStats:
             "drtg": self.drtg,
             "pace": self.pace,
             "net_rating": self.net_rating,
+            "srs": self.srs,
+            "efg_pct": self.efg_pct,
+            "tov_pct": self.tov_pct,
+            "ts_pct": self.ts_pct,
+            "ftr": self.ftr,
+            "opp_efg_pct": self.opp_efg_pct,
+            "pts_per_g": self.pts_per_g,
+            "opp_pts_per_g": self.opp_pts_per_g,
         }
 
 

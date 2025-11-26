@@ -154,28 +154,15 @@ class TeamStatsScraper:
             page.goto(BASKETBALL_REFERENCE_URL, wait_until="domcontentloaded")
             page.wait_for_timeout(3000)  # Wait for JS tables to render
 
+            # Step 1: Extract standings data (pts_per_g, opp_pts_per_g)
+            standings_data = self._extract_standings(page)
+
+            # Step 2: Extract advanced stats
+            table_data = self._extract_advanced_stats(page)
+
             stats = {}
-
-            # Basketball Reference "advanced_team" table contains ORtg, DRtg, Pace, NRtg
-            # Try multiple possible table IDs
-            table_ids = ["advanced-team", "advanced_team", "misc_stats"]
-            table_data = None
-
-            for table_id in table_ids:
-                table_data = TableExtractor.extract(page, table_id)
-                if table_data and table_data.get("data"):
-                    print(f"Found data in table: {table_id}")
-                    break
-
-            # If no table found, try extracting directly from the advanced stats section
-            if not table_data or not table_data.get("data"):
-                # Basketball Reference sometimes uses comment-wrapped tables
-                # Try to extract from the page content directly
-                table_data = self._extract_advanced_stats(page)
-
             if table_data and table_data.get("data"):
                 for row in table_data["data"]:
-                    # Try different possible column names
                     team_name = (
                         row.get("team_name")
                         or row.get("team")
@@ -185,41 +172,43 @@ class TeamStatsScraper:
                     if not team_name or "League" in team_name:
                         continue
 
-                    # Clean team name (remove asterisks for playoff teams)
                     team_name = team_name.replace("*", "").strip()
 
                     try:
-                        # Try different column name variations
-                        ortg = float(
-                            row.get("off_rtg")
-                            or row.get("ortg")
-                            or row.get("ORtg")
-                            or 0
-                        )
-                        drtg = float(
-                            row.get("def_rtg")
-                            or row.get("drtg")
-                            or row.get("DRtg")
-                            or 0
-                        )
-                        pace = float(
-                            row.get("pace") or row.get("Pace") or 0
-                        )
-                        # Net rating might be pre-calculated or we calculate it
-                        net_rating = float(
-                            row.get("net_rtg")
-                            or row.get("nrtg")
-                            or row.get("NRtg")
-                            or (ortg - drtg)
-                        )
+                        # Core ratings
+                        ortg = float(row.get("off_rtg") or row.get("ortg") or 0)
+                        drtg = float(row.get("def_rtg") or row.get("drtg") or 0)
+                        pace = float(row.get("pace") or 0)
+                        net_rating = float(row.get("net_rtg") or row.get("nrtg") or (ortg - drtg))
 
-                        if ortg > 0 and drtg > 0:  # Only add if we have valid data
+                        # Advanced stats for SRS-based prediction
+                        srs = float(row.get("srs") or 0)
+                        efg_pct = float(row.get("efg_pct") or 0)
+                        tov_pct = float(row.get("tov_pct") or 0)
+                        ts_pct = float(row.get("ts_pct") or 0)
+                        ftr = float(row.get("fta_per_fga_pct") or row.get("ft_rate") or 0)
+                        opp_efg_pct = float(row.get("opp_efg_pct") or 0)
+
+                        # Get scoring stats from standings
+                        team_standings = standings_data.get(team_name, {})
+                        pts_per_g = float(team_standings.get("pts_per_g", 0))
+                        opp_pts_per_g = float(team_standings.get("opp_pts_per_g", 0))
+
+                        if ortg > 0 and drtg > 0:
                             stats[team_name] = TeamStats(
                                 name=team_name,
                                 ortg=ortg,
                                 drtg=drtg,
                                 pace=pace,
                                 net_rating=net_rating,
+                                srs=srs,
+                                efg_pct=efg_pct,
+                                tov_pct=tov_pct,
+                                ts_pct=ts_pct,
+                                ftr=ftr,
+                                opp_efg_pct=opp_efg_pct,
+                                pts_per_g=pts_per_g,
+                                opp_pts_per_g=opp_pts_per_g,
                             )
                     except (ValueError, TypeError) as e:
                         print(f"Error parsing stats for {team_name}: {e}")
@@ -233,6 +222,52 @@ class TeamStatsScraper:
 
         print(f"Scraped stats for {len(stats)} teams.")
         return stats
+
+    def _extract_standings(self, page: Page) -> dict:
+        """Extract pts_per_g and opp_pts_per_g from standings tables."""
+        try:
+            return page.evaluate(
+                """
+                () => {
+                    const result = {};
+
+                    // Conference standings tables are directly on the page
+                    const tableIds = ['confs_standings_E', 'confs_standings_W'];
+
+                    for (const tableId of tableIds) {
+                        const table = document.getElementById(tableId);
+                        if (!table) continue;
+
+                        table.querySelectorAll('tbody tr').forEach(tr => {
+                            if (tr.classList.contains('thead')) return;
+
+                            const teamCell = tr.querySelector('th[data-stat="team_name"], td[data-stat="team_name"]');
+                            const ptsCell = tr.querySelector('td[data-stat="pts_per_g"]');
+                            const oppPtsCell = tr.querySelector('td[data-stat="opp_pts_per_g"]');
+
+                            if (teamCell && ptsCell) {
+                                // Clean team name: remove seed numbers like "(1)" and non-breaking spaces
+                                let teamName = teamCell.textContent.trim()
+                                    .replace(/\\s*\\(\\d+\\)/, '')
+                                    .replace(/\\u00a0/g, ' ')
+                                    .replace('*', '')
+                                    .trim();
+
+                                result[teamName] = {
+                                    pts_per_g: ptsCell.textContent.trim(),
+                                    opp_pts_per_g: oppPtsCell ? oppPtsCell.textContent.trim() : '0'
+                                };
+                            }
+                        });
+                    }
+
+                    return result;
+                }
+                """
+            )
+        except Exception as e:
+            print(f"Error extracting standings: {e}")
+            return {}
 
     def _extract_advanced_stats(self, page: Page) -> dict | None:
         """Extract advanced stats from comment-wrapped table."""

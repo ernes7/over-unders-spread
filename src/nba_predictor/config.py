@@ -6,8 +6,16 @@ from pathlib import Path
 BASKETBALL_REFERENCE_URL = "https://www.basketball-reference.com/leagues/NBA_2026.html"
 
 # Prediction constants
-HOME_COURT_ADVANTAGE = 2.5  # points
-BACK_TO_BACK_PENALTY = 2  # points penalty for teams on back-to-back
+HOME_COURT_ADVANTAGE = 2.7  # points
+BACK_TO_BACK_PENALTY = 2.5  # points penalty for teams on back-to-back
+
+# SRS-based prediction weights
+SRS_WEIGHT = 0.70
+MATCHUP_WEIGHT = 0.30
+LEAGUE_AVG_TS = 0.580  # League average True Shooting %
+
+# B2B impact on total points
+B2B_TOTAL_REDUCTION = 1.5  # points reduction when team is fatigued
 
 # Rate limiting
 RATE_LIMIT_CALLS = 1
