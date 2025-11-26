@@ -16,8 +16,9 @@ RATE_LIMIT_PERIOD = 5  # seconds
 # Paths
 PROJECT_ROOT = Path(__file__).parent.parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
-GAMES_DIR = PROJECT_ROOT / "games"
-PROFILES_DIR = PROJECT_ROOT / "profiles"
+GAMES_DIR = DATA_DIR / "games"
+PROFILES_DIR = DATA_DIR / "profiles"
+PREDICTIONS_DIR = DATA_DIR / "predictions"
 TEAM_STATS_FILE = DATA_DIR / "team_stats.json"
 METADATA_FILE = DATA_DIR / ".metadata.json"
 

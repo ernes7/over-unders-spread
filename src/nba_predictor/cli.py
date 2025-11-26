@@ -7,13 +7,11 @@ from pathlib import Path
 
 import click
 
-from .config import normalize_team_name, PROJECT_ROOT
+from .config import normalize_team_name, PREDICTIONS_DIR
 from .models import Game
 from .predictor import NBAPredictor
 from .scraper import TeamStatsScraper
 from .team_profiles import TeamProfileScraper, is_back_to_back
-
-PREDICTIONS_DIR = PROJECT_ROOT / "predictions"
 
 
 @click.command()

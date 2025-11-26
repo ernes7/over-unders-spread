@@ -1,8 +1,0 @@
-{
-  "date": "2025-11-25",
-  "games": [
-    {"home": "Wizards", "away": "Hawks", "home_injuries": [], "away_injuries": ["Young"]},
-    {"home": "76ers", "away": "Magic", "home_injuries": ["Embiid"], "away_injuries": []},
-    {"home": "Lakers", "away": "Clippers", "home_injuries": ["D. Ayton"], "away_injuries": ["B. Beal", "J.Miller", "D. Jones Jr"]}
-  ]
-}
