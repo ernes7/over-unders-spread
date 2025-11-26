@@ -1,0 +1,24 @@
+{
+  "date": "2025-11-25",
+  "predictions": [
+    {
+      "home": "Washington Wizards",
+      "away": "Atlanta Hawks",
+      "predicted_total": 234.0,
+      "predicted_spread": 6.8
+    },
+    {
+      "home": "Philadelphia 76ers",
+      "away": "Orlando Magic",
+      "predicted_total": 232.5,
+      "predicted_spread": -1.6
+    },
+    {
+      "home": "Los Angeles Lakers",
+      "away": "Los Angeles Clippers",
+      "predicted_total": 228.9,
+      "predicted_spread": -3.6
+    }
+  ],
+  "stats_last_updated": "2025-11-25"
+}

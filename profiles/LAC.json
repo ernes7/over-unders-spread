@@ -1,0 +1,31 @@
+{
+  "team": "Los Angeles Clippers",
+  "last_scraped": "2025-11-25",
+  "top_players": [
+    {
+      "name": "J. Harden",
+      "ppg": 27.8,
+      "rank": 1
+    },
+    {
+      "name": "K. Leonard",
+      "ppg": 23.7,
+      "rank": 2
+    },
+    {
+      "name": "I. Zubac",
+      "ppg": 17,
+      "rank": 3
+    },
+    {
+      "name": "J. Collins",
+      "ppg": 11.2,
+      "rank": 4
+    },
+    {
+      "name": "D. Jones",
+      "ppg": 10.5,
+      "rank": 5
+    }
+  ]
+}

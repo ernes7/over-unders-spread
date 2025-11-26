@@ -1,0 +1,8 @@
+{
+  "date": "2025-11-25",
+  "games": [
+    {"home": "Lakers", "away": "Celtics"},
+    {"home": "Warriors", "away": "Nuggets"},
+    {"home": "Bucks", "away": "Heat"}
+  ]
+}

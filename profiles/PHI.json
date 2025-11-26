@@ -1,0 +1,31 @@
+{
+  "team": "Philadelphia 76ers",
+  "last_scraped": "2025-11-25",
+  "top_players": [
+    {
+      "name": "T. Maxey",
+      "ppg": 33,
+      "rank": 1
+    },
+    {
+      "name": "J. Embiid",
+      "ppg": 19.7,
+      "rank": 2
+    },
+    {
+      "name": "K. Oubre",
+      "ppg": 16.8,
+      "rank": 3
+    },
+    {
+      "name": "Q. Grimes",
+      "ppg": 16.8,
+      "rank": 4
+    },
+    {
+      "name": "V. Edgecombe",
+      "ppg": 15.6,
+      "rank": 5
+    }
+  ]
+}
